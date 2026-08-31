@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import logo from "../assets/logo-cmc.png";
 
 export default function Navbar() {
 
@@ -6,13 +7,14 @@ export default function Navbar() {
   const isAdmin = user?.role === "admin";
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <nav className="navbar navbar-expand-lg navbar-light app-navbar shadow-sm">
 
       <div className="container-fluid">
 
         {/* BRAND */}
-        <Link className="navbar-brand fw-bold" to="/">
-          🎓 CMC Planner
+        <Link >
+          <img src={logo} alt="CMC" className="app-brand-logo" />
+          <span>CMC Planner</span>
         </Link>
 
         {/* MOBILE */}
@@ -32,14 +34,14 @@ export default function Navbar() {
             {isAdmin && (
               <li className="nav-item">
                 <Link className="nav-link" to="/departement">
-                  🏢 Departments
+                  Departments
                 </Link>
               </li>
             )}
 
             <li className="nav-item">
               <Link className="nav-link" to="/profile">
-                👤 Profile
+                Profile
               </Link>
             </li>
 

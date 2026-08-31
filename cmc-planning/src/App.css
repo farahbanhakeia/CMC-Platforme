@@ -1,24 +1,49 @@
+/* ==========================================================================
+   ACADEMIC APP — COMPONENTS
+   Ce fichier suppose les tokens globaux définis dans academic-app.css :
+   --accent, --accent-bg, --accent-border, --border, --text-h,
+   --social-bg, --shadow (ou équivalents --color-primary, etc.)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. COMPTEUR / BADGE INTERACTIF
+   -------------------------------------------------------------------------- */
 .counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px; /* pilule, plus soigné qu'un simple radius */
   color: var(--accent);
   background: var(--accent-bg);
   border: 2px solid transparent;
-  transition: border-color 0.3s;
   margin-bottom: 24px;
+  cursor: pointer;
+  transition: border-color 0.3s ease, transform 0.15s ease;
 
   &:hover {
     border-color: var(--accent-border);
+    transform: translateY(-1px);
   }
+
+  &:active {
+    transform: translateY(0);
+  }
+
   &:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
 
+/* --------------------------------------------------------------------------
+   2. HERO — logo composite
+   -------------------------------------------------------------------------- */
 .hero {
   position: relative;
+  padding-block: 12px;
 
   .base,
   .framework,
@@ -31,6 +56,7 @@
     width: 170px;
     position: relative;
     z-index: 0;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.08));
   }
 
   .framework,
@@ -56,6 +82,9 @@
   }
 }
 
+/* --------------------------------------------------------------------------
+   3. LAYOUT CENTRAL
+   -------------------------------------------------------------------------- */
 #center {
   display: flex;
   flex-direction: column;
@@ -63,6 +92,7 @@
   place-content: center;
   place-items: center;
   flex-grow: 1;
+  text-align: center;
 
   @media (max-width: 1024px) {
     padding: 32px 20px 24px;
@@ -70,23 +100,45 @@
   }
 }
 
+/* --------------------------------------------------------------------------
+   4. SECTION "PROCHAINES ÉTAPES"
+   -------------------------------------------------------------------------- */
 #next-steps {
   display: flex;
   border-top: 1px solid var(--border);
   text-align: left;
+  background: var(--surface, transparent);
 
   & > div {
     flex: 1 1 0;
     padding: 32px;
+    transition: background 0.2s ease;
+
     @media (max-width: 1024px) {
       padding: 24px 20px;
     }
+  }
+
+  & > div:hover {
+    background: rgba(0, 0, 0, 0.015);
   }
 
   .icon {
     margin-bottom: 16px;
     width: 22px;
     height: 22px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-muted, #6c757d);
+    font-size: 0.95rem;
+    line-height: 1.5;
   }
 
   @media (max-width: 1024px) {
@@ -104,6 +156,7 @@
   }
 }
 
+/* Liens sociaux / ressources */
 #next-steps ul {
   list-style: none;
   padding: 0;
@@ -118,18 +171,26 @@
   a {
     color: var(--text-h);
     font-size: 16px;
-    border-radius: 6px;
+    font-weight: 500;
+    border-radius: 8px;
     background: var(--social-bg);
     display: flex;
-    padding: 6px 12px;
+    padding: 8px 14px;
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    transition: box-shadow 0.3s;
+    transition: box-shadow 0.25s ease, transform 0.15s ease;
 
     &:hover {
       box-shadow: var(--shadow);
+      transform: translateY(-1px);
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .button-icon {
       height: 18px;
       width: 18px;
@@ -153,14 +214,21 @@
   }
 }
 
+/* --------------------------------------------------------------------------
+   5. ESPACEUR
+   -------------------------------------------------------------------------- */
 #spacer {
   height: 88px;
   border-top: 1px solid var(--border);
+
   @media (max-width: 1024px) {
     height: 48px;
   }
 }
 
+/* --------------------------------------------------------------------------
+   6. DÉCOR — petits triangles ("ticks") en bord de séparateur
+   -------------------------------------------------------------------------- */
 .ticks {
   position: relative;
   width: 100%;
@@ -177,11 +245,343 @@
     left: 0;
     border-left-color: var(--border);
   }
+
   &::after {
     right: 0;
     border-right-color: var(--border);
   }
-  .bg-purple {
-  background-color: #6f42c1 !important;
 }
+
+/* --------------------------------------------------------------------------
+   7. UTILITAIRES DE COULEUR
+   (sorti de .ticks où il n'avait pas sa place)
+   -------------------------------------------------------------------------- */
+.bg-purple {
+  background-color: #6f42c1 !important;
+  color: #fff;
+}
+
+/* ==========================================================================
+   SIDEBAR — style académique
+   Utilise les tokens de tokens.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CONTENEUR
+   -------------------------------------------------------------------------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--color-primary-dark, #1d3557) 0%, #16283f 100%);
+  color: var(--sidebar-text, #f1f3f5);
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+  transition: width var(--transition-base, 0.3s ease);
+  overflow-x: hidden;
+  position: relative;
+  z-index: 10;
+}
+
+.w-250 {
+  width: 250px;
+}
+
+.w-70 {
+  width: 70px;
+}
+
+/* Liseré doré discret sur le bord, touche "académique" */
+.sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--color-accent, #d4a373);
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   2. HEADER
+   -------------------------------------------------------------------------- */
+.sidebar-header {
+  padding-bottom: var(--space-md, 16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-header h5 {
+  font-family: var(--font-serif, Georgia, serif);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.sidebar-toggle {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--transition-fast, 0.2s), transform var(--transition-fast, 0.2s);
+}
+
+.sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.08);
+}
+
+.sidebar-toggle:focus-visible {
+  outline: 2px solid var(--color-accent, #d4a373);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. MENU / LIENS
+   -------------------------------------------------------------------------- */
+.sidebar .nav {
+  flex: 1;
+  padding-top: var(--space-sm, 8px);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 8px);
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: var(--fs-sm, 0.9rem);
+  white-space: nowrap;
+  transition: background var(--transition-fast, 0.2s), color var(--transition-fast, 0.2s),
+    padding-left var(--transition-fast, 0.2s);
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff !important;
+  padding-left: 16px;
+}
+
+/* Lien actif (page courante) */
+.nav-link.active {
+  background: var(--color-accent, #d4a373);
+  color: var(--color-primary-dark, #1d3557) !important;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.15));
+}
+
+.nav-link.active .nav-link-bullet {
+  background: rgba(29, 53, 87, 0.15);
+  color: var(--color-primary-dark, #1d3557);
+}
+
+/* Pastille / initiale — visible même sidebar repliée */
+.nav-link-bullet {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.nav-link-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   4. FOOTER
+   -------------------------------------------------------------------------- */
+.sidebar-footer {
+  padding-top: var(--space-md, 16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE — sidebar en overlay sur mobile
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+  }
+
+  .sidebar.w-250 {
+    width: 220px;
+  }
+}
+
+/* ==========================================================================
+   HOME PAGE — style académique
+   Utilise les tokens de index.css (--color-primary-dark, --color-accent, ...)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. HERO
+   -------------------------------------------------------------------------- */
+.home-eyebrow {
+  color: var(--color-primary, #2b4c7e);
+  letter-spacing: 0.08em;
+  font-size: var(--fs-sm, 0.85rem);
+}
+
+.home-title {
+  font-family: var(--font-serif, Georgia, serif);
+  color: var(--color-primary-dark, #1d3557);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.25;
+}
+
+.home-lead {
+  color: var(--color-text-muted, #6c757d);
+  max-width: 800px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+/* Petit soulignement doré sous le titre pour une touche institutionnelle */
+.home-hero {
+  position: relative;
+  padding-bottom: var(--space-md, 16px);
+}
+
+.home-hero::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: var(--color-accent, #d4a373);
+  margin: var(--space-md, 16px) auto 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. BOUTON PRINCIPAL
+   -------------------------------------------------------------------------- */
+.btn-home-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 32px;
+  font-weight: 600;
+  font-size: var(--fs-base, 1rem);
+  color: #fff;
+  background: var(--color-primary-dark, #1d3557);
+  border: 2px solid var(--color-primary-dark, #1d3557);
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.15s ease, box-shadow 0.25s ease;
+}
+
+.btn-home-primary:hover {
+  background: var(--color-accent, #d4a373);
+  border-color: var(--color-accent, #d4a373);
+  color: var(--color-primary-dark, #1d3557);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.08));
+}
+
+.btn-home-primary:focus-visible {
+  outline: 2px solid var(--color-primary, #2b4c7e);
+  outline-offset: 3px;
+}
+
+.btn-home-primary:active {
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   3. CARTES SERVICES / AVANTAGES
+   -------------------------------------------------------------------------- */
+.home-card {
+  padding: var(--space-lg, 24px);
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e2e6ea);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.08));
+  border-color: var(--color-accent, #d4a373);
+}
+
+.home-card h5 {
+  font-family: var(--font-serif, Georgia, serif);
+  color: var(--color-primary-dark, #1d3557);
+  margin-bottom: var(--space-sm, 8px);
+}
+
+.home-card p {
+  color: var(--color-text-muted, #6c757d);
+  font-size: var(--fs-sm, 0.9rem);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Variante compacte pour la section "avantages" (texte seul, sans h5/p) */
+.home-card-compact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #1d3557);
+}
+
+/* --------------------------------------------------------------------------
+   4. SECTION "RÔLE DE LA PLATEFORME"
+   -------------------------------------------------------------------------- */
+.home-role {
+  background: var(--color-bg, #f8f9fa);
+  border-left: 4px solid var(--color-accent, #d4a373);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
+}
+
+.home-role h4 {
+  font-family: var(--font-serif, Georgia, serif);
+  color: var(--color-primary-dark, #1d3557);
+}
+
+.home-role p {
+  color: var(--color-text-muted, #6c757d);
+  max-width: 900px;
+  line-height: 1.7;
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .home-card {
+    padding: var(--space-md, 16px);
+  }
+
+  .btn-home-primary {
+    width: 100%;
+    justify-content: center;
+  }
 }

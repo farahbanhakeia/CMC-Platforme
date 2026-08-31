@@ -4,10 +4,10 @@ import api from "../api/axios";
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 
 const HEURES_AUTORISEES = [
-  "08:00","08:30","09:00","09:30",
+  "08:30","09:00","09:30",
   "10:00","10:30","11:00","11:30",
   "13:30","14:00","14:30",
-  "15:00","15:30","16:00","16:30","17:00"
+  "15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"
 ];
 
 const emptyPlanning = JOURS.reduce((acc, j) => {
@@ -17,19 +17,15 @@ const emptyPlanning = JOURS.reduce((acc, j) => {
 
 const planningParDefaut = () =>
   JOURS.reduce((acc, j) => {
-    acc[j] = { debut: "08:00", fin: "17:00" };
+    acc[j] = { debut: "08:30", fin: "18:30" };
     return acc;
   }, {});
 
 export default function Disponibilites() {
   const [formateurs, setFormateurs] = useState([]);
   const [dispos, setDispos] = useState([]);
-
-  // true par défaut : évite d'appeler setLoading(true) de façon
-  // synchrone au tout début de l'effet de montage.
   const [loading, setLoading] = useState(true);
 
-  // ================= ADMIN / DEPARTEMENT
   const [user] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || {};
@@ -48,9 +44,6 @@ export default function Disponibilites() {
   const [joursSelectionnes, setJoursSelectionnes] = useState([]);
   const [planning, setPlanning] = useState(emptyPlanning);
 
-  // ================= LOAD DATA
-  // Déclaré avec useCallback AVANT le useEffect qui l'utilise,
-  // et sans setLoading(true) synchrone (loading démarre déjà à true).
   const loadData = useCallback(async (depId = "") => {
     try {
       const headers =
@@ -87,7 +80,6 @@ export default function Disponibilites() {
     loadData();
   }, [loadData]);
 
-  // ================= CHANGEMENT DE DÉPARTEMENT
   const handleDepartementChange = async (e) => {
     const depId = e.target.value;
 
@@ -97,7 +89,6 @@ export default function Disponibilites() {
     await loadData(depId);
   };
 
-  // ================= HEADERS HELPER (pour les rechargements ponctuels)
   const getHeaders = () => ({
     headers:
       user?.role === "admin" && selectedDepartement
@@ -119,7 +110,7 @@ export default function Disponibilites() {
 
       setPlanning((p) => ({
         ...p,
-        [jour]: { debut: "08:00", fin: "17:00" },
+        [jour]: { debut: "08:30", fin: "18:30" },
       }));
 
       return updated;
@@ -141,7 +132,13 @@ export default function Disponibilites() {
   const handleSubmit = async () => {
     if (!formateur) return alert("Choisir un formateur");
 
-    const payload = { formateur, jours: joursSelectionnes, planning };
+    const payload = {
+      formateur,
+      jours: joursSelectionnes,
+      planning,
+      heure_debut: "08:30",
+      heure_fin: "18:30",
+    };
 
     if (editingId) {
       await api.put(
@@ -170,7 +167,11 @@ export default function Disponibilites() {
   const handleEdit = (d) => {
     setFormateur(d.formateur?._id);
     setSelectedFormateurObj(d.formateur);
-    setJoursSelectionnes(d.jours || []);
+    setJoursSelectionnes(
+      (d.jours || []).map(
+        (jour) => `${String(jour).charAt(0).toUpperCase()}${String(jour).slice(1).toLowerCase()}`
+      )
+    );
     setPlanning(d.planning || emptyPlanning);
     setEditingId(d._id);
   };
@@ -183,36 +184,29 @@ export default function Disponibilites() {
   };
 
   return (
-    <div className="container mt-4">
-      <h3 className="mb-4">📅 Disponibilités des Formateurs</h3>
+    <div className="dispo-page container mt-4">
+      <h3 className="dispo-title mb-4">Disponibilités des Formateurs</h3>
 
-      {/* SÉLECTEUR DE DÉPARTEMENT (admin uniquement) */}
       {user?.role === "admin" && (
         <select
-          className="form-select mb-3"
+          className="form-select dispo-select mb-3"
           value={selectedDepartement}
           onChange={handleDepartementChange}
         >
-          <option value="">
-            Tous les départements
-          </option>
-
+          <option value="">Tous les départements</option>
           {departements.map((dep) => (
-            <option
-              key={dep._id}
-              value={dep._id}
-            >
+            <option key={dep._id} value={dep._id}>
               {dep.nom}
             </option>
           ))}
         </select>
       )}
 
-      <div className="card shadow-sm p-4 mb-4">
+      <div className="dispo-card dispo-form mb-4">
 
-        <label className="form-label fw-bold">Formateur</label>
+        <label className="dispo-label">Formateur</label>
         <select
-          className="form-select mb-3"
+          className="form-select dispo-select mb-3"
           value={formateur}
           onChange={(e) => handleFormateurChange(e.target.value)}
         >
@@ -225,33 +219,31 @@ export default function Disponibilites() {
         </select>
 
         {selectedFormateurObj && (
-          <div className="alert alert-info py-2">
+          <div className="dispo-info-banner">
             <strong>
               {selectedFormateurObj.nom_formateur}{" "}
               {selectedFormateurObj.prenom_formateur}
-            </strong>{" "}
-            | Matricule: {selectedFormateurObj.matricule}
+            </strong>
+            <span className="dispo-info-sep">•</span>
+            Matricule : {selectedFormateurObj.matricule}
           </div>
         )}
 
         <button
-          className="btn btn-success mb-3"
+          className="btn-dispo btn-dispo-outline mb-3"
           onClick={setDisponibiliteParDefaut}
         >
-          ⭐ Disponible par défaut (Lun–Sam 08:00–17:00)
+          Disponible par défaut (Lun–Sam 08:30–18:30)
         </button>
 
-        <label className="form-label fw-bold">Jours disponibles</label>
-        <div className="d-flex flex-wrap gap-2 mb-3">
+        <label className="dispo-label">Jours disponibles</label>
+        <div className="dispo-days mb-3">
           {JOURS.map((j) => (
             <span
               key={j}
-              className={`badge rounded-pill p-2 ${
-                joursSelectionnes.includes(j)
-                  ? "bg-success"
-                  : "bg-light text-dark border"
+              className={`day-pill ${
+                joursSelectionnes.includes(j) ? "day-pill-active" : ""
               }`}
-              style={{ cursor: "pointer" }}
               onClick={() => toggleJour(j)}
             >
               {j}
@@ -260,14 +252,14 @@ export default function Disponibilites() {
         </div>
 
         {joursSelectionnes.map((jour) => (
-          <div key={jour} className="border rounded p-3 mb-2">
-            <div className="fw-bold mb-2">{jour}</div>
-            <div className="row">
+          <div key={jour} className="dispo-day-block mb-2">
+            <div className="dispo-day-name">{jour}</div>
+            <div className="row g-3">
               <div className="col-md-6">
-                <label>Début</label>
+                <label className="dispo-sublabel">Début</label>
                 <select
                   className="form-select"
-                  value={planning[jour]?.debut || "08:00"}
+                  value={planning[jour]?.debut || "08:30"}
                   onChange={(e) =>
                     updatePlanning(jour, "debut", e.target.value)
                   }
@@ -279,10 +271,10 @@ export default function Disponibilites() {
               </div>
 
               <div className="col-md-6">
-                <label>Fin</label>
+                <label className="dispo-sublabel">Fin</label>
                 <select
                   className="form-select"
-                  value={planning[jour]?.fin || "17:00"}
+                  value={planning[jour]?.fin || "18:30"}
                   onChange={(e) =>
                     updatePlanning(jour, "fin", e.target.value)
                   }
@@ -296,66 +288,67 @@ export default function Disponibilites() {
           </div>
         ))}
 
-        <button className="btn btn-primary mt-3" onClick={handleSubmit}>
+        <button className="btn-dispo btn-dispo-primary mt-3" onClick={handleSubmit}>
           {editingId ? "Modifier disponibilité" : "Ajouter disponibilité"}
         </button>
       </div>
 
-      {/* ✅ TABLE UTILISE dispos + loading + actions */}
-      <div className="card shadow-sm p-3">
-        <h5 className="mb-3">Liste des disponibilités</h5>
+      <div className="dispo-card">
+        <h5 className="dispo-subtitle mb-3">Liste des disponibilités</h5>
 
-        {loading && <p>Chargement...</p>}
+        {loading && <p className="dispo-loading">Chargement...</p>}
 
-        <table className="table align-middle">
-          <thead className="table-light">
-            <tr>
-              <th>Formateur</th>
-              <th>Disponibilités</th>
-              <th width="140">Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {dispos.map((d) => (
-              <tr key={d._id}>
-                <td>
-                  <strong>
-                    {d.formateur?.nom_formateur}{" "}
-                    {d.formateur?.prenom_formateur}
-                  </strong>
-                  <div className="text-muted small">
-                    {d.formateur?.matricule}
-                  </div>
-                </td>
-
-                <td>
-                  {d.jours?.map((j) => (
-                    <span key={j} className="badge bg-secondary me-2 mb-1">
-                      {j}: {d.planning?.[j]?.debut} → {d.planning?.[j]?.fin}
-                    </span>
-                  ))}
-                </td>
-
-                <td>
-                  <button
-                    className="btn btn-sm btn-outline-primary me-2"
-                    onClick={() => handleEdit(d)}
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    className="btn btn-sm btn-outline-danger"
-                    onClick={() => handleDelete(d._id)}
-                  >
-                    Delete
-                  </button>
-                </td>
+        <div className="table-responsive">
+          <table className="dispo-table">
+            <thead>
+              <tr>
+                <th>Formateur</th>
+                <th>Disponibilités</th>
+                <th style={{ width: 140 }}>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {dispos.map((d) => (
+                <tr key={d._id}>
+                  <td>
+                    <strong className="dispo-table-name">
+                      {d.formateur?.nom_formateur}{" "}
+                      {d.formateur?.prenom_formateur}
+                    </strong>
+                    <div className="dispo-table-matricule">
+                      {d.formateur?.matricule}
+                    </div>
+                  </td>
+
+                  <td>
+                    {d.jours?.map((j) => (
+                      <span key={j} className="slot-chip">
+                        {j} · {d.planning?.[j]?.debut} → {d.planning?.[j]?.fin}
+                      </span>
+                    ))}
+                  </td>
+
+                  <td>
+                    <button
+                      className="btn-dispo btn-dispo-sm btn-dispo-outline"
+                      onClick={() => handleEdit(d)}
+                    >
+                      Modifier
+                    </button>
+
+                    <button
+                      className="btn-dispo btn-dispo-sm btn-dispo-outline-danger"
+                      onClick={() => handleDelete(d._id)}
+                    >
+                      Supprimer
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

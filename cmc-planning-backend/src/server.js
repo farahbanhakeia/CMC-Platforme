@@ -44,12 +44,14 @@ const moduleRoutes = require("./routes/moduleRoutes");
 const filiereRoutes = require("./routes/filiereRoutes");
 const reservationRoutes = require("./routes/reservationRoutes");
 const disponibiliteSalleRoutes = require("./routes/disponibiliteSalle");
-const planningRoutes = require("./routes/planningRoutes");
 
 // ===================== HOME API
 app.get("/", (req, res) => {
   res.send("🚀 CMC Planning API OK");
 });
+const planningRoutes =
+require("./routes/planning.routes");
+
 
 // ===================== PUBLIC ROUTES (NO AUTH)
 app.use("/api/departements", departementRoutes);
@@ -57,8 +59,22 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 
 // ===================== GLOBAL AUTH ROUTES (NO DEPARTMENT REQUIRED)
-app.use("/api/planning", authMiddleware, planningRoutes);
-app.use("/api/disponibilites", authMiddleware, require("./routes/disponibiliteRoutes"));
+// ===================== PLANNING ROUTES =====================
+
+app.use(
+  "/api/planning",
+  authMiddleware,
+  departementMiddleware,
+  planningRoutes
+);
+
+
+app.use(
+  "/api/disponibilites",
+  authMiddleware,
+  departementMiddleware,
+  require("./routes/disponibiliteRoutes")
+);
 
 // ===================== PROTECTED ROUTES (AUTH ONLY)
 app.use("/api/global", authMiddleware, globalRoutes);
@@ -126,8 +142,8 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log("=================================");
-  console.log("🚀 SERVER RUNNING");
-  console.log(`🌍 PORT: ${PORT}`);
-  console.log(`🔐 JWT: ${process.env.JWT_SECRET ? "OK" : "MISSING"}`);
+  console.log(" SERVER RUNNING");
+  console.log(` PORT: ${PORT}`);
+  console.log(` JWT: ${process.env.JWT_SECRET ? "OK" : "MISSING"}`);
   console.log("=================================");
 });

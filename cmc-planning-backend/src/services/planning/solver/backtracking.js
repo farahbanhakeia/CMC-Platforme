@@ -1,0 +1,5 @@
+const { chooseMRV, orderCandidates } = require("./heuristics");
+const { calculateScore } = require("./scoreCalculator");
+const { MAX_SOLVER_NODES } = require("../constants/planningRules");
+function backtracking(sessions, slots, salles, teacherAvailabilities = [], roomAvailabilities = [], options = {}) { const maxNodes = options.maxNodes || MAX_SOLVER_NODES; let nodesVisited = 0; let bestSolution = null; let bestScore = Infinity; function search(remaining, solution) { if (++nodesVisited > maxNodes) return; if (!remaining.length) { const score = calculateScore(solution); if (score < bestScore) { bestScore = score; bestSolution = [...solution]; } return; } const choice = chooseMRV(remaining, slots, salles, solution, teacherAvailabilities, roomAvailabilities); if (!choice || !choice.candidates.length) return; const nextRemaining = remaining.filter(s => s !== choice.session); for (const candidate of orderCandidates(choice.candidates, solution)) search(nextRemaining, [...solution, candidate]); } search([...sessions], []); return { solution: bestSolution, score: bestScore, nodesVisited, exhausted: nodesVisited > maxNodes }; }
+module.exports = { backtracking };

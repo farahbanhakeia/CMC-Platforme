@@ -1,8 +1,11 @@
 const router = require("express").Router();
 const controller = require("../controllers/reservationController");
 
+router.get("/calendar", controller.getCalendar);
+router.get("/available-rooms", controller.getAvailableRooms);
 router.get("/", controller.getAll);
 router.post("/", controller.create);
+router.post("/:id/integrate", controller.integrate);
 router.put("/:id", controller.update);
 router.delete("/:id", controller.remove);
 

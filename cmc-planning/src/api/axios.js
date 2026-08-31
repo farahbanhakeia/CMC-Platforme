@@ -21,8 +21,13 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    // Responsable → envoie automatiquement son département
-    if (user.role !== "admin" && user.departement) {
+    // Le département choisi dans le contexte est aussi requis pour les
+    // administrateurs. Les utilisateurs non-admin restent limités à celui
+    // porté par leur JWT côté serveur.
+    const selectedDepartement = localStorage.getItem("departementId");
+    if (selectedDepartement) {
+      config.headers["x-departement-id"] = selectedDepartement;
+    } else if (user.role !== "admin" && user.departement) {
       config.headers["x-departement-id"] = user.departement;
     }
 
@@ -35,12 +40,27 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const isUnauthorized = error.response?.status === 401;
+    const isLoginRequest = error.config?.url?.includes("/auth/login");
+
     console.error("❌ API ERROR:", {
       status: error.response?.status,
       message: error.response?.data?.message,
       data: error.response?.data,
       url: error.config?.url,
     });
+
+    // Un token expiré ou invalide ne doit pas laisser l'utilisateur sur une
+    // page protégée qui échouera à chaque requête.
+    if (isUnauthorized && !isLoginRequest) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("departementId");
+
+      if (window.location.pathname !== "/login") {
+        window.location.replace("/login");
+      }
+    }
 
     return Promise.reject(error);
   }
