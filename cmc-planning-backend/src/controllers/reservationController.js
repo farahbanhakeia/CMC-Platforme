@@ -493,8 +493,16 @@ exports.integrate = async (req, res) => {
       return res.status(409).json({ message: "Une réservation annulée ne peut pas être intégrée." });
     }
 
+    // Une séance ne peut être rattachée qu'à un planning actif ou brouillon.
+    // Si la réservation cible un planning désormais archivé/terminé, on refuse
+    // (un planning archivé ne reçoit plus de nouvelles séances).
     const planning = reservation.planning
-      ? await Planning.findOne({ _id: reservation.planning, departement: req.departementId, ...NOT_DELETED_FILTER })
+      ? await Planning.findOne({
+          _id: reservation.planning,
+          departement: req.departementId,
+          etat: { $in: [...ACTIVE_STATES, PLANNING_STATES.BROUILLON] },
+          ...NOT_DELETED_FILTER,
+        })
       : await findTargetPlanning(req.departementId);
     if (!planning) {
       return res.status(409).json({

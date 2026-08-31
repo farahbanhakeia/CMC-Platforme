@@ -29,3 +29,21 @@ test("un volume non multiple de 150 minutes est arrondi sans créer de séance t
   assert.deepEqual(sessions.map((session) => session.duree), [150, 150]);
   assert.deepEqual(sessions.map((session) => session.end), ["11:00", "11:00"]);
 });
+
+test("un petit module est réparti sur tout l'horizon (pas entassé au début)", () => {
+  // volumeTotal 10h => 4 séances, sur un horizon de 8 semaines.
+  const sessions = generateSemesterSessions([{ ...template, volumeTotal: 10 }], 8, "2026-08-30");
+  assert.equal(sessions.length, 4);
+  const semaines = sessions.map((s) => s.semaine);
+  // Étalement régulier plutôt que semaines 1-2-3-4.
+  assert.deepEqual(semaines, [1, 3, 5, 7]);
+  // La dernière séance tombe tard dans l'horizon (équilibrage).
+  assert.ok(Math.max(...semaines) >= 7);
+});
+
+test("un gros module occupe chaque semaine de l'horizon jusqu'à sa fin", () => {
+  // volumeTotal 20h => 8 séances ; 1 séance/semaine sur 8 semaines.
+  const sessions = generateSemesterSessions([{ ...template, volumeTotal: 20 }], 8, "2026-08-30");
+  assert.equal(sessions.length, 8);
+  assert.deepEqual(sessions.map((s) => s.semaine), [1, 2, 3, 4, 5, 6, 7, 8]);
+});

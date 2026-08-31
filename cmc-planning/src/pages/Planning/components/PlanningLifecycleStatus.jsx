@@ -15,8 +15,11 @@ const formatHours = (value) =>
 export default function PlanningLifecycleStatus({ status, displayedPlanning, isDraft }) {
   if (!status) return null;
 
-  const active = status.etat === "EN_COURS";
   const planning = displayedPlanning || status.planning;
+  // Le badge reflète l'état du planning AFFICHÉ (comme `archived`), pas l'état
+  // global du département. Le backend normalise l'état actif vers "ACTIF"
+  // (l'ancien "EN_COURS" reste toléré pour les plannings d'avant la refonte).
+  const active = ["ACTIF", "EN_COURS"].includes(planning?.etat);
   const archived = ["ARCHIVE", "TERMINE"].includes(planning?.etat);
   const progression = status.progression;
 

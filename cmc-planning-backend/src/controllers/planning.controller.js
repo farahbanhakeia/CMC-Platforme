@@ -38,8 +38,7 @@ function sendPlanningError(res, error, label) {
     ACTIVE_DELETE_FORBIDDEN: 409,
     CONFIRMATION_REQUIRED: 400,
     NO_DRAFT: 404,
-    INVALID_SELECTION: 400,
-    MISSING_TEACHER_AVAILABILITY: 409
+    INVALID_SELECTION: 400
   };
 
   const status = statusMap[error.code] || 500;
@@ -88,6 +87,9 @@ exports.generatePlanning = async (req, res) => {
       semaines: result.semaines,
       count: result.seances.length,
       validation: result.validation,
+      // Liste informative (non bloquante) : formateurs sans disponibilité
+      // renseignée pour lesquels un créneau a été choisi automatiquement.
+      teachersWithoutAvailability: result.teachersWithoutAvailability || [],
       data: result.seances
     });
   } catch (error) {

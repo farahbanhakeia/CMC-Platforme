@@ -51,13 +51,29 @@ function generateSemesterSessions(weeklySessions, numberWeeks, startDate) {
   }
 
   for (const group of byAffectation.values()) {
-    if (group.remaining > group.templates.length * numberWeeks) {
+    const perWeek = group.templates.length;
+    const totalOccurrences = group.remaining;
+
+    if (totalOccurrences > perWeek * numberWeeks) {
       throw new Error("Le volume horaire ne peut pas être réparti sur la période demandée.");
     }
 
-    for (let semaine = 1; semaine <= numberWeeks && group.remaining > 0; semaine += 1) {
+    // Équilibrage (cf. objectif métier) : au lieu d'entasser les séances dans
+    // les premières semaines, on répartit les semaines actives UNIFORMÉMENT sur
+    // tout l'horizon. Un petit module (peu de séances) est ainsi étalé et ne se
+    // termine plus beaucoup trop tôt par rapport à un gros module.
+    const activeWeeks = Math.max(1, Math.ceil(totalOccurrences / perWeek));
+    let placed = 0;
+
+    for (let index = 0; index < activeWeeks && placed < totalOccurrences; index += 1) {
+      // Semaines réparties par pas régulier : 0..activeWeeks-1 -> 1..numberWeeks.
+      const semaine = Math.min(
+        numberWeeks,
+        Math.floor((index * numberWeeks) / activeWeeks) + 1
+      );
+
       for (const session of group.templates) {
-        if (group.remaining <= 0) break;
+        if (placed >= totalOccurrences) break;
 
         result.push({
           ...session,
@@ -66,7 +82,7 @@ function generateSemesterSessions(weeklySessions, numberWeeks, startDate) {
           duree: SESSION_DURATION_MINUTES,
           end: addMinutes(session.start, SESSION_DURATION_MINUTES)
         });
-        group.remaining -= 1;
+        placed += 1;
       }
     }
   }

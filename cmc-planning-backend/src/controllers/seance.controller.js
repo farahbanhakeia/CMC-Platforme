@@ -1,12 +1,17 @@
 const Seance = require("../models/Seance");
 const Planning = require("../models/Planning");
 const planningService = require("../services/planning");
+const { ACTIVE_STATES } = require("../services/planning/constants/planningStates");
 
+// Un planning est modifiable (séances déplaçables / marquables réalisées) tant
+// qu'il est ACTIF. On accepte aussi l'ancien état "EN_COURS" (plannings créés
+// avant la refonte). Les brouillons et les plannings archivés restent en
+// lecture seule pour les séances.
 async function getEditablePlanning(seance, departementId) {
     return Planning.findOne({
         _id: seance.planning,
         departement: departementId,
-        etat: "EN_COURS"
+        etat: { $in: ACTIVE_STATES }
     });
 }
 
@@ -26,7 +31,7 @@ exports.getAll = async(req,res)=>{
 
         const activePlanning = await Planning.findOne({
             departement:req.departementId,
-            etat:"EN_COURS"
+            etat:{ $in: ACTIVE_STATES }
         }).select("_id");
 
 

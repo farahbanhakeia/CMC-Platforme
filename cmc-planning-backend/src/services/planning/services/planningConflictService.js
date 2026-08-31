@@ -2,7 +2,6 @@ const DisponibiliteFormateur = require("../../../models/DisponibiliteFormateur")
 const DisponibiliteSalle = require("../../../models/DisponibiliteSalle");
 const {
   checkTeacherAvailability,
-  hasTeacherAvailability,
   checkRoomAvailability,
   sameId,
   timeToMinutes,
@@ -185,20 +184,11 @@ async function validatePlanningSessions(planning, sessions = []) {
           .trim()
       : "";
 
-    // On distingue « aucune disponibilité enregistrée » (donnée manquante) de
-    // « créneau hors des disponibilités déclarées ». Dans les deux cas on ne
-    // suppose jamais une disponibilité par défaut.
-    if (!hasTeacherAvailability(normalized.formateur, teacherAvailabilities)) {
-      errors.push(
-        buildConflict(
-          "FORMATEUR_SANS_DISPONIBILITE",
-          teacherName
-            ? `Le formateur ${teacherName} ne possède aucune disponibilité enregistrée.`
-            : "Le formateur ne possède aucune disponibilité enregistrée.",
-          normalized
-        )
-      );
-    } else if (checkTeacherAvailability(normalized, teacherAvailabilities)) {
+    // Disponibilité NON RENSEIGNÉE (aucune ligne) => ce n'est pas une erreur :
+    // le créneau attribué automatiquement reste valide tant qu'il respecte les
+    // autres contraintes. Disponibilité RENSEIGNÉE mais séance hors créneau =>
+    // vrai conflit bloquant (FORMATEUR_INDISPONIBLE).
+    if (checkTeacherAvailability(normalized, teacherAvailabilities)) {
       successes.push({ type: "DISPONIBILITE_FORMATEUR", sessionId: idOf(session._id) });
     } else {
       errors.push(

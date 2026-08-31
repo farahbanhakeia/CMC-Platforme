@@ -450,36 +450,26 @@ async function runGenerationCore({ departementId, dateDebut, semestre = "S1", se
     throw new Error(`Formateur manquant pour l'affectation ${missingTeacher._id}`);
   }
 
-  // Disponibilité OBLIGATOIRE : aucun formateur ne peut être planifié sans une
-  // disponibilité réellement enregistrée. On n'invente jamais de disponibilité
-  // « toute la journée » (cf. contrainte métier). Les formateurs concernés sont
-  // signalés explicitement afin que l'utilisateur les renseigne avant de générer.
+  // Disponibilité NON RENSEIGNÉE != formateur indisponible. Un formateur sans
+  // aucune disponibilité enregistrée NE bloque PAS la génération : le moteur lui
+  // cherchera automatiquement un créneau officiel compatible (lundi→samedi,
+  // 08:30/11:00/13:30/16:00) en respectant toutes les autres contraintes.
+  // On se contente de collecter leurs noms pour un message INFORMATIF côté UI.
   const teachersWithAvailability = new Set(
     disponibilites.map((dispo) => String(idOf(dispo.formateur)))
   );
-  const teachersMissingAvailability = new Map();
+  const missingAvailabilityNames = new Map();
   for (const affectation of affectations) {
     const formateurId = String(idOf(affectation.formateur));
-    if (!teachersWithAvailability.has(formateurId) && !teachersMissingAvailability.has(formateurId)) {
+    if (!teachersWithAvailability.has(formateurId) && !missingAvailabilityNames.has(formateurId)) {
       const nom = [affectation.formateur?.prenom_formateur, affectation.formateur?.nom_formateur]
         .filter(Boolean)
         .join(" ")
         .trim();
-      teachersMissingAvailability.set(formateurId, nom || `Formateur ${formateurId}`);
+      missingAvailabilityNames.set(formateurId, nom || `Formateur ${formateurId}`);
     }
   }
-  if (teachersMissingAvailability.size) {
-    const noms = [...teachersMissingAvailability.values()];
-    const liste = noms.join(", ");
-    const error = new Error(
-      noms.length === 1
-        ? `Le formateur ${liste} ne possède aucune disponibilité enregistrée.`
-        : `Ces formateurs ne possèdent aucune disponibilité enregistrée : ${liste}.`
-    );
-    error.code = "MISSING_TEACHER_AVAILABILITY";
-    error.details = { formateurs: noms };
-    throw error;
-  }
+  const teachersWithoutAvailability = [...missingAvailabilityNames.values()];
 
   const invalidVolume = affectations.find((affectation) => volumeFor(affectation) <= 0);
   if (invalidVolume) {
@@ -513,7 +503,8 @@ async function runGenerationCore({ departementId, dateDebut, semestre = "S1", se
     affectations,
     semaines,
     semesterSessions,
-    result
+    result,
+    teachersWithoutAvailability
   };
 }
 
@@ -540,7 +531,7 @@ async function generatePlanning({
     }
   }
 
-  const { affectations, semaines, semesterSessions, result } = await runGenerationCore({
+  const { affectations, semaines, semesterSessions, result, teachersWithoutAvailability } = await runGenerationCore({
     departementId,
     dateDebut,
     semestre,
@@ -615,7 +606,8 @@ async function generatePlanning({
       seances,
       score: result.score,
       diagnostics: result.diagnostics,
-      validation
+      validation,
+      teachersWithoutAvailability
     };
   } catch (error) {
     await Planning.deleteOne({ _id: planning._id });

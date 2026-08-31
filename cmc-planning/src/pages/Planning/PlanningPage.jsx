@@ -280,7 +280,18 @@ export default function PlanningPage() {
       setNotice("");
       const result = await generatePlanning(dateDebut, selectedGeneration);
       await loadWorkspace(result?.planning?._id || result?.planning?.id);
-      setNotice("Le planning a été généré. Il est affiché ci-dessous en brouillon, prêt à être vérifié puis publié.");
+
+      // Message informatif (non bloquant) : le backend a choisi automatiquement
+      // un créneau pour les formateurs dont la disponibilité n'est pas renseignée.
+      const sansDispo = Array.isArray(result?.teachersWithoutAvailability)
+        ? result.teachersWithoutAvailability
+        : [];
+      const infoDispo = sansDispo.length
+        ? ` Certains formateurs n'ont pas de disponibilité renseignée (${sansDispo.join(", ")}) : des créneaux compatibles leur ont été attribués automatiquement.`
+        : "";
+      setNotice(
+        `Le planning a été généré. Il est affiché ci-dessous en brouillon, prêt à être vérifié puis publié.${infoDispo}`
+      );
       setGenerationStep(0);
     } catch (requestError) {
       setError(
@@ -732,7 +743,7 @@ export default function PlanningPage() {
           events={calendarEvents}
           onEventDrop={handleEventMove}
           onEventResize={handleEventMove}
-          onEventClick={(info) => setSelectedSeance(info.event)}
+          onEventClick={isActivePlanning ? (info) => setSelectedSeance(info.event) : undefined}
           editable={isActivePlanning}
           initialDate={displayedPlanning?.dateDebut || events[0]?.start}
         />
