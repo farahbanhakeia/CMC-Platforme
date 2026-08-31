@@ -1,0 +1,291 @@
+.tt-page {
+  padding: 24px;
+  font-family: "Segoe UI", sans-serif;
+  color: #1f2937;
+}
+
+.tt-page-title {
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+/* ---------- Action bar ---------- */
+.tt-generator-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tt-btn {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: none;
+  color: #1f2937;
+  transition: background 0.15s ease;
+}
+
+.tt-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.tt-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tt-btn-primary {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.tt-btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.tt-btn-export {
+  background: #059669;
+  color: #fff;
+  border-color: #059669;
+}
+
+.tt-btn-disabled {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ---------- Progress bar ---------- */
+.tt-progress-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tt-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #e5e7eb;
+  overflow: hidden;
+  max-width: 400px;
+}
+
+.tt-progress-fill {
+  height: 100%;
+  background: #2563eb;
+  transition: width 0.3s ease;
+}
+
+.tt-progress-label {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* ---------- Panels ---------- */
+.tt-panel {
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.tt-panel-success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.tt-panel-warning {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.tt-panel-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.tt-conflicts-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+/* ---------- Summary row ---------- */
+.tt-summary-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.tt-score-panel {
+  flex: 1;
+  min-width: 280px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tt-score-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.tt-score-label {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.tt-score-value {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.tt-score-sub {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.tt-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.tt-stat {
+  text-align: center;
+  background: #fff;
+  border-radius: 6px;
+  padding: 8px 4px;
+  border: 1px solid #e5e7eb;
+}
+
+.tt-stat-value {
+  display: block;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.tt-stat-label {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* ---------- Grid ---------- */
+.tt-grid-wrapper {
+  overflow-x: auto;
+}
+
+.tt-grid {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 900px;
+}
+
+.tt-grid th,
+.tt-grid td {
+  border: 1px solid #e5e7eb;
+  vertical-align: top;
+}
+
+.tt-grid-corner,
+.tt-grid-day-header {
+  background: #f3f4f6;
+  padding: 8px;
+  font-size: 13px;
+  position: sticky;
+  top: 0;
+}
+
+.tt-grid-hour {
+  background: #f9fafb;
+  padding: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #6b7280;
+}
+
+.tt-grid-td {
+  padding: 4px;
+  width: 150px;
+  height: 80px;
+}
+
+.tt-cell-disabled {
+  background: repeating-linear-gradient(
+    45deg,
+    #f3f4f6,
+    #f3f4f6 6px,
+    #e5e7eb 6px,
+    #e5e7eb 12px
+  );
+}
+
+/* ---------- Cell ---------- */
+.tt-cell {
+  height: 100%;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tt-cell-empty {
+  background: transparent;
+}
+
+.tt-cell-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tt-cell-type {
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.tt-lock-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tt-cell-module {
+  font-weight: 600;
+}
+
+.tt-cell-formateur,
+.tt-cell-groupe,
+.tt-cell-salle {
+  color: #4b5563;
+}
+
+/* ---------- Empty state ---------- */
+.tt-empty-state {
+  padding: 40px;
+  text-align: center;
+  color: #6b7280;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px dashed #d1d5db;
+}

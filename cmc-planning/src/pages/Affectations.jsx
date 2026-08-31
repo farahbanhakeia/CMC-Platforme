@@ -119,13 +119,13 @@ export default function Affectations() {
           g.filiere?.nom?.toLowerCase().includes(q) ||
           g.filiere?.abbr?.toLowerCase().includes(q);
 
-        // 📦 modules (nom + abbr)
+        //  modules (nom + abbr)
         const matchModule = g.modules?.some(m =>
           m.nom?.toLowerCase().includes(q) ||
           m.abbr?.toLowerCase().includes(q)
         );
 
-        // 👨‍🏫 formateurs
+        // 👨 formateurs
         const matchFormateur = g.modules?.some(m =>
           m.formateurs?.some(f =>
             (f || "").toLowerCase().includes(q)
@@ -198,7 +198,7 @@ export default function Affectations() {
 
             {/* HEADER DEP */}
             <h4 className="bg-dark text-white p-2 rounded">
-              📍 Département: {dep}
+              Département: {dep}
             </h4>
 
             {/* GROUPES */}
@@ -219,12 +219,12 @@ export default function Affectations() {
                     <div key={j} className="border p-2 mb-2 rounded">
 
                       <strong>
-                        📦 {m.nom} ({m.abbr})
+                         {m.nom} ({m.abbr})
                       </strong>
 
                       {/* FORMATEURS */}
                       <div className="mt-1">
-                        👨‍🏫{" "}
+                        {" "}
                         {m.formateurs?.length > 0 ? (
                           m.formateurs.map((f, k) => (
                             <span
@@ -235,7 +235,9 @@ export default function Affectations() {
                                   : "bg-primary"
                               }`}
                             >
-                              {f || "Non assigné"}
+                              {f && f !== "undefined"
+                                ? f
+                                : "Non assigné"}
                             </span>
                           ))
                         ) : (

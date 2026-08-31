@@ -9,7 +9,6 @@ export default function Modules() {
   const user = JSON.parse(localStorage.getItem("user"));
 
   const [loading, setLoading] = useState(false);
-
   const [search, setSearch] = useState("");
 
   const [form, setForm] = useState({
@@ -22,7 +21,6 @@ export default function Modules() {
 
   const [editingId, setEditingId] = useState(null);
 
-  // ================= LOAD
   useEffect(() => {
     const load = async () => {
       try {
@@ -44,51 +42,34 @@ export default function Modules() {
     load();
   }, []);
 
-  // ================= FILTER BY DEPARTEMENT
   const handleDepartementChange = async (e) => {
-
     const depId = e.target.value;
     setSelectedDepartement(depId);
 
     try {
-
       setLoading(true);
 
       let res;
 
-     if (depId === "") {
-
-    res = await api.get("/modules", {
-        headers: {
-            "x-departement-id": ""
-        }
-    });
-
-}else {
-
+      if (depId === "") {
         res = await api.get("/modules", {
-          headers: {
-            "x-departement-id": depId,
-          },
+          headers: { "x-departement-id": "" }
         });
-
+      } else {
+        res = await api.get("/modules", {
+          headers: { "x-departement-id": depId }
+        });
       }
 
       setModules(res.data);
 
     } catch (err) {
-
       console.error(err);
-
     } finally {
-
       setLoading(false);
-
     }
-
   };
 
-  // ================= RESET
   const resetForm = () => {
     setForm({
       nom: "",
@@ -100,7 +81,6 @@ export default function Modules() {
     setEditingId(null);
   };
 
-  // ================= SUBMIT
   const handleSubmit = async () => {
     if (!form.nom.trim() || !form.abbreviation.trim()) {
       alert("Nom et abbreviation obligatoires");
@@ -151,7 +131,6 @@ export default function Modules() {
     }
   };
 
-  // ================= EDIT (SAFE)
   const handleEdit = (m) => {
     setForm({
       nom: m.nom,
@@ -164,7 +143,6 @@ export default function Modules() {
     setEditingId(m._id);
   };
 
-  // ================= DELETE
   const handleDelete = async (id) => {
     if (!window.confirm("Supprimer ce module ?")) return;
 
@@ -184,7 +162,6 @@ export default function Modules() {
     }
   };
 
-  // ================= FILTER (SEARCH)
   const filteredModules = useMemo(() => {
     return modules.filter((m) =>
       `${m.nom} ${m.abbreviation}`
@@ -193,7 +170,6 @@ export default function Modules() {
     );
   }, [modules, search]);
 
-  // ================= STATS
   const totalHeures = useMemo(() => {
     return modules.reduce((acc, m) => acc + (m.nbr_heures || 0), 0);
   }, [modules]);
@@ -203,63 +179,52 @@ export default function Modules() {
   }, [modules]);
 
   return (
-    <div className="container mt-4">
+    <div className="modules-page container mt-4">
 
       {/* HEADER */}
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h3>📘 Gestion des Modules</h3>
+      <div className="modules-header mb-3">
+        <h3 className="modules-title">Gestion des Modules</h3>
 
-        <div className="d-flex gap-2">
-          <span className="badge bg-primary">
-            Modules: {modules.length}
+        <div className="modules-stats">
+          <span className="stat-chip stat-chip-primary">
+            Modules <strong>{modules.length}</strong>
           </span>
-          <span className="badge bg-success">
-            Total H: {totalHeures}
+          <span className="stat-chip stat-chip-success">
+            Total heures <strong>{totalHeures}h</strong>
           </span>
-          <span className="badge bg-warning text-dark">
-            Total Dist: {totalDistance}
+          <span className="stat-chip stat-chip-warning">
+            Total distance <strong>{totalDistance}h</strong>
           </span>
         </div>
       </div>
 
       {/* SEARCH */}
       <input
-        className="form-control mb-3"
-        placeholder="🔍 Rechercher module..."
+        className="form-control modules-search mb-3"
+        placeholder="Rechercher un module..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
       {/* FILTER BY DEPARTEMENT (admin only) */}
       {user?.role === "admin" && (
-
         <select
-          className="form-select mb-3"
+          className="form-select modules-select mb-3"
           value={selectedDepartement}
           onChange={handleDepartementChange}
         >
-
-          <option value="">
-            📚 Tous les départements
-          </option>
+          <option value="">Tous les départements</option>
 
           {departements.map(dep => (
-
-            <option
-              key={dep._id}
-              value={dep._id}
-            >
+            <option key={dep._id} value={dep._id}>
               {dep.nom}
             </option>
-
           ))}
-
         </select>
-
       )}
 
       {/* FORM */}
-      <div className="card p-3 mb-3 shadow-sm">
+      <div className="module-card module-form mb-3">
         <div className="row g-2">
 
           <div className="col-md-3">
@@ -308,35 +273,38 @@ export default function Modules() {
             />
           </div>
 
-          <div className="col-md-2 d-flex align-items-center">
+          <div className="col-md-2 d-flex align-items-center module-checkbox-group">
             <input
               type="checkbox"
+              id="polyvalent"
               className="form-check-input me-2"
               checked={form.polyvalent}
               onChange={(e) =>
                 setForm({ ...form, polyvalent: e.target.checked })
               }
             />
-            <label>Polyvalent</label>
+            <label htmlFor="polyvalent">Polyvalent</label>
           </div>
 
           <div className="col-md-1">
             <button
-              className={`btn w-100 ${
-                editingId ? "btn-warning" : "btn-primary"
+              className={`btn-module w-100 ${
+                editingId ? "btn-module-warning" : "btn-module-primary"
               }`}
               onClick={handleSubmit}
               disabled={!form.nom || !form.abbreviation}
+              title={editingId ? "Modifier" : "Ajouter"}
             >
-              {editingId ? "✏️" : "➕"}
+              {editingId ? "Modifier" : "Ajouter"}
             </button>
 
             {editingId && (
               <button
-                className="btn btn-secondary w-100 mt-1"
+                className="btn-module btn-module-secondary w-100 mt-1"
                 onClick={resetForm}
+                title="Annuler"
               >
-                ❌
+                Annuler
               </button>
             )}
           </div>
@@ -344,49 +312,44 @@ export default function Modules() {
         </div>
       </div>
 
-      {/* LOADING */}
-      {loading && <p>⏳ Chargement...</p>}
+      {loading && <p className="modules-loading">Chargement...</p>}
 
       {/* LIST */}
-      <div className="list-group">
+      <div className="modules-list">
         {filteredModules.map((m) => (
-          <div
-            key={m._id}
-            className="list-group-item d-flex justify-content-between align-items-center"
-          >
-            <div>
-              <strong>{m.nom}</strong> ({m.abbreviation})<br />
-              <small>
+          <div key={m._id} className="module-item">
+            <div className="module-item-info">
+              <strong className="module-name">{m.nom}</strong>
+              <span className="module-abbr">({m.abbreviation})</span>
 
-                📚 Présentiel: {m.nbr_heures}h |
+              <div className="module-tags">
+                <span className="tag tag-hours">Présentiel {m.nbr_heures}h</span>
+                <span className="tag tag-distance">Distance {m.nbr_distance}h</span>
+                <span className={`tag ${m.polyvalent ? "tag-yes" : "tag-no"}`}>
+                  {m.polyvalent ? "Polyvalent" : "Normal"}
+                </span>
 
-                💻 Distance: {m.nbr_distance}h |
-
-                {m.polyvalent ? " ✔ Polyvalent" : " ❌ Normal"}
-
-                {user?.role === "admin" && (
-                  <>
-                    <br />
-                    🏢 Département : <strong>{m.departement?.nom}</strong>
-                  </>
+                {user?.role === "admin" && m.departement?.nom && (
+                  <span className="tag tag-departement">
+                    {m.departement.nom}
+                  </span>
                 )}
-
-              </small>
+              </div>
             </div>
 
-            <div className="d-flex gap-2">
+            <div className="module-actions">
               <button
-                className="btn btn-warning btn-sm"
+                className="btn-module btn-module-sm btn-module-warning"
                 onClick={() => handleEdit(m)}
               >
-                ✏️ Edit
+                Modifier
               </button>
 
               <button
-                className="btn btn-danger btn-sm"
+                className="btn-module btn-module-sm btn-module-danger"
                 onClick={() => handleDelete(m._id)}
               >
-                🗑 Delete
+                Supprimer
               </button>
             </div>
           </div>
@@ -395,7 +358,7 @@ export default function Modules() {
 
       {/* EMPTY STATE */}
       {filteredModules.length === 0 && !loading && (
-        <div className="text-center text-muted mt-4">
+        <div className="modules-empty">
           Aucun module trouvé
         </div>
       )}

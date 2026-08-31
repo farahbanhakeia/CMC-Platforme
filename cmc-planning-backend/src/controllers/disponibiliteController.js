@@ -1,5 +1,17 @@
 const Disponibilite = require("../models/DisponibiliteFormateur");
 
+const JOURS_AUTORISES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+
+const normalizeJours = (jours) => {
+  const normalized = [...new Set((Array.isArray(jours) ? jours : []).map((jour) => String(jour).trim().toLowerCase()).filter(Boolean))];
+  if (normalized.some((jour) => !JOURS_AUTORISES.includes(jour))) {
+    const error = new Error("Les disponibilités sont limitées du lundi au samedi.");
+    error.status = 400;
+    throw error;
+  }
+  return normalized.length ? normalized : JOURS_AUTORISES;
+};
+
 // ================= GET ALL
 exports.getAll = async (req, res) => {
   try {
@@ -48,12 +60,19 @@ exports.create = async (req, res) => {
       });
     }
 
+    const start = heure_debut || "08:30";
+    const end = heure_fin || "18:30";
+
+    if (start >= end) {
+      return res.status(400).json({ message: "L'heure de début doit précéder l'heure de fin." });
+    }
+
     const dispo = await Disponibilite.create({
       formateur,
-      jours,
+      jours: normalizeJours(jours),
       planning,
-      heure_debut,
-      heure_fin,
+      heure_debut: start,
+      heure_fin: end,
       departement: req.departementId
     });
 
@@ -67,7 +86,7 @@ exports.create = async (req, res) => {
 
   } catch (err) {
     console.error("CREATE ERROR:", err);
-    res.status(500).json({
+    res.status(err.status || 500).json({
       message: err.message
     });
   }
@@ -99,19 +118,14 @@ exports.update = async (req, res) => {
       heure_fin: req.body.heure_fin
     };
 
-    if (!data.jours || data.jours.length === 0) {
-      data.jours = [
-        "lundi",
-        "mardi",
-        "mercredi",
-        "jeudi",
-        "vendredi",
-        "samedi"
-      ];
-    }
+    data.jours = normalizeJours(data.jours);
 
-    if (!data.heure_debut) data.heure_debut = "08:00";
-    if (!data.heure_fin) data.heure_fin = "17:00";
+    if (!data.heure_debut) data.heure_debut = "08:30";
+    if (!data.heure_fin) data.heure_fin = "18:30";
+
+    if (data.heure_debut >= data.heure_fin) {
+      return res.status(400).json({ message: "L'heure de début doit précéder l'heure de fin." });
+    }
 
     const updated = await Disponibilite.findOneAndUpdate(
       filter,
@@ -135,7 +149,7 @@ exports.update = async (req, res) => {
 
   } catch (err) {
     console.error("UPDATE ERROR:", err);
-    res.status(500).json({
+    res.status(err.status || 500).json({
       message: err.message
     });
   }

@@ -6,20 +6,18 @@ export default function Salles() {
   const [form, setForm] = useState({
     nom: "",
     capacite: "",
-    type: "salle", // ✅ NEW
+    type: "salle",
     polyvalente: false
   });
 
   const [editingId, setEditingId] = useState(null);
 
-  // ===================== DEPARTEMENTS ✅ NEW
   const [departements, setDepartements] = useState([]);
   const [selectedDepartement, setSelectedDepartement] = useState("");
   const [loading, setLoading] = useState(false);
 
   const user = JSON.parse(localStorage.getItem("user"));
 
-  // ===================== LOAD
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -38,7 +36,6 @@ export default function Salles() {
     loadData();
   }, []);
 
-  // ===================== FILTRE PAR DEPARTEMENT ✅ NEW
   const handleDepartementChange = async (e) => {
     const depId = e.target.value;
     setSelectedDepartement(depId);
@@ -65,14 +62,13 @@ export default function Salles() {
     }
   };
 
-  // ===================== CREATE / UPDATE
   const handleSubmit = async () => {
     if (!form.nom || !form.capacite) return;
 
     const payload = {
       nom: form.nom,
       capacite: parseInt(form.capacite),
-      type: form.type, // ✅ NEW
+      type: form.type,
       polyvalente: form.polyvalente
     };
 
@@ -102,7 +98,6 @@ export default function Salles() {
     }
   };
 
-  // ===================== DELETE
   const handleDelete = async (id) => {
     const headers =
       user?.role === "admin" && selectedDepartement
@@ -117,12 +112,11 @@ export default function Salles() {
     }
   };
 
-  // ===================== EDIT
   const handleEdit = (s) => {
     setForm({
       nom: s.nom,
       capacite: s.capacite,
-      type: s.type || "salle", // ✅ NEW
+      type: s.type || "salle",
       polyvalente: s.polyvalente
     });
 
@@ -130,25 +124,19 @@ export default function Salles() {
   };
 
   return (
-    <div>
-      <h2 className="mb-3">Gestion des Salles</h2>
+    <div className="salles-page">
+      <h2 className="salles-title mb-3">Gestion des Salles</h2>
 
-      {/* SELECTEUR DEPARTEMENT (admin uniquement) ✅ NEW */}
       {user?.role === "admin" && (
         <select
-          className="form-select mb-3"
+          className="form-select salles-select mb-3"
           value={selectedDepartement}
           onChange={handleDepartementChange}
         >
-          <option value="">
-            📚 Tous les départements
-          </option>
+          <option value="">Tous les départements</option>
 
           {departements.map(dep => (
-            <option
-              key={dep._id}
-              value={dep._id}
-            >
+            <option key={dep._id} value={dep._id}>
               {dep.nom}
             </option>
           ))}
@@ -156,10 +144,9 @@ export default function Salles() {
       )}
 
       {/* FORM */}
-      <div className="card p-3 mb-3">
+      <div className="salle-card salle-form mb-3">
         <div className="row g-2">
 
-          {/* NOM */}
           <div className="col-md-3">
             <input
               className="form-control"
@@ -171,7 +158,6 @@ export default function Salles() {
             />
           </div>
 
-          {/* CAPACITÉ */}
           <div className="col-md-2">
             <input
               type="number"
@@ -184,7 +170,6 @@ export default function Salles() {
             />
           </div>
 
-          {/* TYPE DE SALLE ✅ */}
           <div className="col-md-3">
             <select
               className="form-select"
@@ -193,31 +178,30 @@ export default function Salles() {
                 setForm({ ...form, type: e.target.value })
               }
             >
-              <option value="salle">Salle </option>
+              <option value="salle">Salle</option>
               <option value="atelier">Atelier</option>
               <option value="autre">Autre</option>
             </select>
           </div>
 
-          {/* POLYVALENTE */}
-          <div className="col-md-2 d-flex align-items-center">
+          <div className="col-md-2 d-flex align-items-center salle-checkbox-group">
             <input
               type="checkbox"
+              id="polyvalente"
               className="form-check-input me-2"
               checked={form.polyvalente}
               onChange={(e) =>
                 setForm({ ...form, polyvalente: e.target.checked })
               }
             />
-            <label>Polyvalente</label>
+            <label htmlFor="polyvalente">Polyvalente</label>
           </div>
 
-          {/* BUTTON */}
           <div className="col-md-2">
             <button
               onClick={handleSubmit}
-              className={`btn w-100 ${
-                editingId ? "btn-warning" : "btn-primary"
+              className={`btn-salle w-100 ${
+                editingId ? "btn-salle-warning" : "btn-salle-primary"
               }`}
             >
               {editingId ? "Modifier" : "Ajouter"}
@@ -228,38 +212,37 @@ export default function Salles() {
       </div>
 
       {/* LISTE */}
-      <div className="list-group">
+      <div className="salles-list">
         {salles.map((s) => (
-          <div
-            key={s._id}
-            className="list-group-item d-flex justify-content-between"
-          >
-            <div>
-              <strong>{s.nom}</strong> — {s.capacite} places
-              <br />
-              <small>
-                🏷️ {s.type} | {s.polyvalente ? "🌍 Polyvalente" : "🏢 Locale"}
+          <div key={s._id} className="salle-item">
+            <div className="salle-item-info">
+              <strong className="salle-name">{s.nom}</strong>
+              <span className="salle-capacity">{s.capacite} places</span>
 
-                {/* DEPARTEMENT (admin uniquement) ✅ NEW */}
-                {user?.role === "admin" && (
-                  <>
-                    <br />
-                    🏢 Département : <strong>{s.departement?.nom}</strong>
-                  </>
+              <div className="salle-tags">
+                <span className="tag tag-type">{s.type}</span>
+                <span className={`tag ${s.polyvalente ? "tag-global" : "tag-local"}`}>
+                  {s.polyvalente ? "Polyvalente" : "Locale"}
+                </span>
+
+                {user?.role === "admin" && s.departement?.nom && (
+                  <span className="tag tag-departement">
+                    {s.departement.nom}
+                  </span>
                 )}
-              </small>
+              </div>
             </div>
 
-            <div className="d-flex gap-2">
+            <div className="salle-actions">
               <button
-                className="btn btn-sm btn-warning"
+                className="btn-salle btn-salle-sm btn-salle-warning"
                 onClick={() => handleEdit(s)}
               >
                 Modifier
               </button>
 
               <button
-                className="btn btn-sm btn-danger"
+                className="btn-salle btn-salle-sm btn-salle-danger"
                 onClick={() => handleDelete(s._id)}
               >
                 Supprimer

@@ -11,7 +11,6 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // ===================== INPUT
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -19,7 +18,6 @@ export default function Login() {
     });
   };
 
-  // ===================== LOGIN
   const submit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -29,22 +27,11 @@ export default function Login() {
 
       const { token, user } = res.data;
 
-      // 🔐 stockage sécurisé
       localStorage.setItem("token", token);
-localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.removeItem("departementId");
 
-// On nettoie un éventuel ancien département sélectionné
-localStorage.removeItem("departementId");
-
-      // ===================== REDIRECTION LOGIC
-      if (user.role === "admin") {
-        // 👑 admin → choix département
-        navigate("/dashboard");
-      } else {
-        // 👤 user → dashboard direct
-        navigate("/dashboard");
-      }
-
+      navigate("/dashboard");
     } catch (err) {
       alert(err?.response?.data?.message || "Erreur login");
     } finally {
@@ -53,33 +40,46 @@ localStorage.removeItem("departementId");
   };
 
   return (
-    <div className="container mt-5" style={{ maxWidth: "420px" }}>
-      <h3 className="mb-3 text-center">Connexion</h3>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h3 className="auth-title">Se connecter</h3>
 
-      <form onSubmit={submit} className="card p-3 shadow-sm">
+        <form onSubmit={submit} className="auth-form">
+          <div className="form-group">
+            <label htmlFor="email" className="form-label">
+              Adresse e-mail
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              className="form-control"
+              placeholder="admin@example.com"
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <input
-          name="email"
-          className="form-control mb-2"
-          placeholder="Email"
-          onChange={handleChange}
-          required
-        />
+          <div className="form-group">
+            <label htmlFor="password" className="form-label">
+              Mot de passe
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              className="form-control"
+              placeholder="password"
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <input
-          name="password"
-          type="password"
-          className="form-control mb-3"
-          placeholder="Mot de passe"
-          onChange={handleChange}
-          required
-        />
-
-        <button className="btn btn-primary w-100" disabled={loading}>
-          {loading ? "Connexion..." : "Se connecter"}
-        </button>
-
-      </form>
+          <button type="submit" className="btn-auth" disabled={loading}>
+            {loading ? "Connexion..." : "Connexion"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

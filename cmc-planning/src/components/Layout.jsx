@@ -10,19 +10,19 @@ export default function Layout() {
   }
 
   return (
-    <div className="d-flex min-vh-100 bg-light">
+    <div className="app-shell d-flex min-vh-100 bg-light">
 
       {/* SIDEBAR */}
       <Sidebar />
 
       {/* MAIN AREA */}
-      <div className="flex-grow-1 d-flex flex-column">
+      <div className="app-main flex-grow-1 d-flex flex-column">
 
         {/* NAVBAR */}
         <Navbar />
 
         {/* CONTENT */}
-        <main className="flex-grow-1 p-4">
+        <main className="app-content flex-grow-1 p-4">
           <div className="container-fluid">
             <Outlet />
           </div>

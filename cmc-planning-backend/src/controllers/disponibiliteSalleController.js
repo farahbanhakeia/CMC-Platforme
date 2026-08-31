@@ -1,221 +1,404 @@
-const DisponibiliteSalle = require("../models/DisponibiliteSalle");
-const Formateur = require("../models/Formateur");
+const DisponibiliteSalle =
+require("../models/DisponibiliteSalle");
 
-// ================= GET ALL
-exports.getAll = async (req, res) => {
-  try {
+const Seance =
+require("../models/Seance");
 
-    const filter = {};
 
-    // Responsable → uniquement son département
-    if (!req.isAdmin) {
-      filter.departement = req.departementId;
-    }
 
-    // Admin avec département sélectionné
-    if (req.isAdmin && req.departementId) {
-      filter.departement = req.departementId;
-    }
 
-    const data = await DisponibiliteSalle.find(filter)
-      .populate("departement", "nom")
-      .populate("salle", "nom")
-      .populate(
-        "formateur",
-        "nom_formateur prenom_formateur modules groupes"
-      );
+// ===============================
+// GET RESERVATIONS SALLES
+// ===============================
 
-    res.json(data);
+exports.getAll = async(req,res)=>{
 
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Erreur serveur" });
-  }
+
+try{
+
+
+const filter={};
+
+
+
+if(!req.isAdmin){
+
+    filter.departement=req.departementId;
+
+}
+
+
+
+if(req.isAdmin && req.departementId){
+
+    filter.departement=req.departementId;
+
+}
+
+
+
+
+const data =
+await DisponibiliteSalle.find(filter)
+
+.populate("salle")
+
+.populate("formateur")
+
+.populate("groupe")
+
+.populate("module");
+
+
+
+res.json(data);
+
+
+
+}
+catch(error){
+
+
+console.error(error);
+
+res.status(500).json({
+
+message:"Erreur chargement disponibilités salles"
+
+});
+
+
+}
+
+
+
 };
 
-// ================= CREATE
-exports.create = async (req, res) => {
-  try {
 
-    const {
-      salle,
-      formateur,
-      date,
-      heure_debut,
-      heure_fin
-    } = req.body;
 
-    if (!salle || !date || !heure_debut || !heure_fin) {
-      return res.status(400).json({
-        message: "Champs obligatoires"
-      });
-    }
 
-    if (formateur) {
-      const formateurData = await Formateur.findById(formateur);
 
-      if (!formateurData) {
-        return res.status(404).json({
-          message: "Formateur introuvable"
-        });
-      }
-    }
 
-    const conflit = await DisponibiliteSalle.findOne({
-      salle,
-      date,
-      heure_debut: { $lt: heure_fin },
-      heure_fin: { $gt: heure_debut }
-    });
 
-    if (conflit) {
-      return res.status(409).json({
-        message: "Salle déjà réservée sur ce créneau"
-      });
-    }
+// ===============================
+// GET OCCUPATION COMPLETE
+// Planning + réservations
+// ===============================
 
-    const created = await DisponibiliteSalle.create({
-      salle,
-      formateur,
-      date,
-      heure_debut,
-      heure_fin,
-      departement: req.departementId
-    });
 
-    const result = await DisponibiliteSalle.findById(created._id)
-      .populate("departement", "nom")
-      .populate("salle", "nom")
-      .populate(
-        "formateur",
-        "nom_formateur prenom_formateur modules groupes polyvalent"
-      );
+exports.getOccupation = async(req,res)=>{
 
-    res.status(201).json(result);
 
-  } catch (err) {
+try{
 
-    console.error(err);
 
-    res.status(500).json({
-      message: "Erreur serveur création"
-    });
+const filter={};
 
-  }
+
+
+if(!req.isAdmin){
+
+filter.departement=req.departementId;
+
+}
+
+
+
+if(req.isAdmin && req.departementId){
+
+filter.departement=req.departementId;
+
+}
+
+
+
+
+
+
+const seances =
+
+await Seance.find(filter)
+
+.populate("salle")
+
+.populate("module")
+
+.populate("formateur")
+
+.populate("groupe");
+
+
+
+
+
+
+
+const reservations =
+
+await DisponibiliteSalle.find(filter)
+
+.populate("salle")
+
+.populate("module")
+
+.populate("formateur")
+
+.populate("groupe");
+
+
+
+
+
+
+
+const events=[];
+
+
+
+
+
+// séances générées
+
+seances.forEach(s=>{
+
+
+events.push({
+
+id:s._id,
+
+
+title:
+
+`${
+
+s.salle?.nom || "Salle"
+
+}
+
+-
+
+${
+
+s.module?.nom_module || ""
+
+}
+
+-
+
+${
+
+s.groupe?.nom_groupe || ""
+
+}`,
+
+
+jour:s.jour,
+
+
+start:s.start,
+
+end:s.end,
+
+
+type:"planning",
+
+
+
+salle:s.salle?.nom
+
+
+});
+
+
+
+});
+
+
+
+
+
+
+
+
+// réservations manuelles
+
+
+reservations.forEach(r=>{
+
+
+events.push({
+
+id:r._id,
+
+
+title:
+
+`${
+
+r.salle?.nom || "Salle"
+
+}
+
+-
+
+${
+
+r.module?.module_nom || ""
+
+}`,
+
+
+date:r.date,
+
+
+start:r.heure_debut,
+
+
+end:r.heure_fin,
+
+
+type:"reservation",
+
+
+salle:r.salle?.nom
+
+
+});
+
+
+});
+
+
+
+
+
+res.json(events);
+
+
+
+}
+catch(error){
+
+
+console.error(
+"occupation error",
+error
+);
+
+
+res.status(500).json({
+
+message:"Erreur occupation salles"
+
+});
+
+
+}
+
+
+
 };
 
-// ================= UPDATE
-exports.update = async (req, res) => {
-  try {
 
-    const {
-      salle,
-      formateur,
-      date,
-      heure_debut,
-      heure_fin
-    } = req.body;
 
-    const conflit = await DisponibiliteSalle.findOne({
-      _id: { $ne: req.params.id },
-      salle,
-      date,
-      heure_debut: { $lt: heure_fin },
-      heure_fin: { $gt: heure_debut }
-    });
 
-    if (conflit) {
-      return res.status(409).json({
-        message: "Conflit de réservation détecté"
-      });
-    }
 
-    const filter = {
-      _id: req.params.id
-    };
 
-    if (!req.isAdmin) {
-      filter.departement = req.departementId;
-    }
 
-    if (req.isAdmin && req.departementId) {
-      filter.departement = req.departementId;
-    }
 
-    const updated = await DisponibiliteSalle.findOneAndUpdate(
-      filter,
-      {
-        salle,
-        formateur,
-        date,
-        heure_debut,
-        heure_fin
-      },
-      {
-        new: true
-      }
-    )
-      .populate("departement", "nom")
-      .populate("salle", "nom")
-      .populate(
-        "formateur",
-        "nom_formateur prenom_formateur modules groupes polyvalent"
-      );
 
-    if (!updated) {
-      return res.status(404).json({
-        message: "Disponibilité introuvable"
-      });
-    }
+// ===============================
+// CREATE
+// ===============================
 
-    res.json(updated);
 
-  } catch (err) {
+exports.create=async(req,res)=>{
 
-    console.error(err);
 
-    res.status(500).json({
-      message: "Erreur update"
-    });
+try{
 
-  }
+
+const data=await DisponibiliteSalle.create({
+
+...req.body,
+
+departement:req.departementId
+
+
+});
+
+
+
+res.status(201).json(data);
+
+
+
+}
+catch(error){
+
+
+console.error(error);
+
+
+res.status(500).json({
+
+message:error.message
+
+});
+
+
+}
+
+
 };
 
-// ================= DELETE
-exports.remove = async (req, res) => {
-  try {
 
-    const filter = {
-      _id: req.params.id
-    };
 
-    if (!req.isAdmin) {
-      filter.departement = req.departementId;
-    }
 
-    if (req.isAdmin && req.departementId) {
-      filter.departement = req.departementId;
-    }
 
-    const deleted = await DisponibiliteSalle.findOneAndDelete(filter);
 
-    if (!deleted) {
-      return res.status(404).json({
-        message: "Disponibilité introuvable"
-      });
-    }
 
-    res.json({
-      message: "Disponibilité supprimée"
-    });
 
-  } catch (err) {
 
-    console.error(err);
 
-    res.status(500).json({
-      message: "Erreur delete"
-    });
+// ===============================
+// DELETE
+// ===============================
 
-  }
+
+exports.remove=async(req,res)=>{
+
+
+try{
+
+
+await DisponibiliteSalle.findByIdAndDelete(
+
+req.params.id
+
+);
+
+
+res.json({
+
+message:"deleted"
+
+});
+
+
+}
+catch(error){
+
+
+res.status(500).json({
+
+message:error.message
+
+});
+
+
+}
+
+
+
 };
